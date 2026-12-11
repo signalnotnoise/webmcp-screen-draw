@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "WebMCP Screen Draw",
+  "version": "1.0.0",
+  "description": "Chrome extension that injects a transparent screen overlay and registers WebMCP tools to draw on any webpage.",
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["draw-overlay.js"],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    }
+  ]
+}
