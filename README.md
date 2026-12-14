@@ -4,11 +4,11 @@ A lightweight Manifest V3 Chrome extension that lets AI agents point out things 
 
 ## Demo
 
-[Watch the 18-second three-step callout tour](docs/media/callout-tour.mp4): the
-agent adds callouts to a real Wikipedia page, then scrolls as they track their
-targets. This is a **rendering demo with a temporary WebMCP shim**, visibly
-labeled in the clip—not a native WebMCP integration demonstration.
-[Recording setup and limitations](docs/wiki/04-Demo-and-Setup.md).
+[Watch the 23-second native Chrome tour](docs/media/callout-tour.mp4): an agent
+introduces Webb, highlights its sunshield and optics, and scrolls while the
+callouts follow their targets. Recorded in the maintainer's installed Chrome
+using the unpacked extension and native WebMCP discovery/execution—no shim or
+manual source injection. [Exact setup](docs/wiki/04-Demo-and-Setup.md).
 
 ## Installation
 
@@ -16,11 +16,11 @@ labeled in the clip—not a native WebMCP integration demonstration.
 2. Use a browser and agent integration that supports `document.modelContext.registerTool` from [WebMCP](https://webmachinelearning.github.io/webmcp/).
 3. Reload the extension after code changes, then refresh the webpage.
 
-**Actually tested:** T3 Code preview browser reporting Chrome 158.0.0.0 on Linux,
-driven by Codex (gpt-6-astra), with the source script manually injected and a
-temporary tool-registration shim; native WebMCP and unpacked-extension loading
-were not verified. The maintainer reports using Chrome; its version, agent,
-and flags have not yet been recorded.
+**Verified setup:** Google Chrome **159.0.8154.58** on Linux with
+`chrome://flags/#enable-webmcp-testing` enabled, the extension loaded unpacked,
+and Codex (gpt-6-astra) using Chrome DevTools MCP/CLI **1.16.0** with
+`--autoConnect`; remote debugging was enabled at
+`chrome://inspect/#remote-debugging`. [Connection steps and smoke-test results](docs/wiki/04-Demo-and-Setup.md).
 
 The extension supplies drawing tools, not an agent or page inspection capability. Your agent must obtain selectors or viewport coordinates through its own page inspection tools. Unsupported browsers do not get an overlay. Pages can block registration through Permissions Policy; initialization failures are reported in the page console.
 
@@ -88,7 +88,7 @@ node --check draw-overlay.js
 node --test tests/overlay.test.cjs
 ```
 
-The tests execute the actual content script in a simulated DOM/canvas environment. They cover registration rollback, early injection, input validation, anchored movement/replacement, redraw after resize, high-DPI scaling, IDs, selective clearing, Escape, and resource limits. Native WebMCP discovery and visual rendering still require a compatible browser smoke test.
+The tests execute the actual content script in a simulated DOM/canvas environment. They cover registration rollback, early injection, input validation, anchored movement/replacement, redraw after resize, high-DPI scaling, IDs, selective clearing, Escape, and resource limits. The Node suite cannot prove native WebMCP behavior; discovery, execution, rendering, and dismissal were additionally smoke-tested in the Chrome setup above.
 
 Standards audit: the color limit of 256 characters tightens the previous unbounded color input. Non-object clear requests now return errors instead of clearing annotations. See [the contract change record](docs/wiki/02-Tool-Contract.md#standards-audit-contract-changes).
 
