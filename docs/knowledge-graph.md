@@ -21,6 +21,7 @@ flowchart TD
   docs["Docs: README, AGENTS, wiki"]
   manifest --> overlay
   tests --> overlay
+  demo["docs/media/callout-tour.mp4: shim-based rendering demo"] --> overlay
 ```
 
 ## Where to find things
@@ -49,3 +50,11 @@ listener setup. The tests node covers 15 passing behavior tests, including
 validation boundaries, unused payloads, and render-loop lifecycle. The
 contract and testing wiki pages record the changed inputs and browser-only
 verification gaps. No dependencies, runtime files, or build steps were added.
+
+## Demo and licensing
+
+The docs node includes `LICENSE` (MIT) and
+[the exact demo setup](wiki/04-Demo-and-Setup.md). The demo-media node owns
+`docs/media/callout-tour.mp4` and depends on the overlay engine. The recording
+shows live rendering with a temporary shim; native WebMCP is still unverified.
+GitHub description and topics are recorded in the demo wiki page.

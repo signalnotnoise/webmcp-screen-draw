@@ -4,7 +4,8 @@
     "notes": [
       "Standard docs setup landed 2026-12-14 (AGENTS.md router, CLAUDE.md pointer, docs/CODING-STANDARDS.md, FILE-STRUCTURE.md, this graph, docs/wiki/01-03), modeled on the Camino reference and adapted to this repo: one dependency-free JavaScript content script, no build, no CI.",
       "The tool contract (draw_shape / clear_drawing) is the repo's public API; contract changes update docs/wiki/02-Tool-Contract.md and README.md in the same commit (zero-drift rule, AGENTS.md).",
-      "Engineering standards audit: node --check draw-overlay.js and node --test tests/overlay.test.cjs pass (15 tests, Node v26.15.0). Native WebMCP discovery and visual rendering still require a compatible browser smoke test."
+      "Engineering standards audit: node --check draw-overlay.js and node --test tests/overlay.test.cjs pass (15 tests, Node v26.15.0). Native WebMCP discovery and visual rendering still require a compatible browser smoke test.",
+      "Demo environment: T3 preview reporting Chrome 158 on Linux, Codex gpt-6-astra, actual overlay source manually injected with a temporary registration shim. See docs/wiki/04-Demo-and-Setup.md."
     ],
     "platforms": [
       "Chrome (Manifest V3, MAIN-world content script)"
@@ -25,7 +26,8 @@
       "title": "draw-overlay.js: overlay canvas, retained annotation state, anchor tracking, render loop",
       "usedBy": [
         "extension-manifest",
-        "tests"
+        "tests",
+        "demo-media"
       ]
     },
     {
@@ -66,7 +68,7 @@
         "README.md"
       ],
       "id": "docs",
-      "milestone": "Standard docs setup landed 2026-12-14; the README predates it and remains the user-facing tool reference; standards audit synchronizes contract changes, coverage, and documented browser limitations",
+      "milestone": "Standard docs setup landed 2026-12-14; the README predates it and remains the user-facing tool reference; standards audit synchronizes contract changes, coverage, and documented browser limitations; MIT licensing, repository metadata, and explicitly qualified demo setup documented",
       "modules": [
         "README.md",
         "AGENTS.md",
@@ -77,10 +79,27 @@
         "docs/knowledge-graph.md",
         "docs/wiki/01-Architecture.md",
         "docs/wiki/02-Tool-Contract.md",
-        "docs/wiki/03-Testing.md"
+        "docs/wiki/03-Testing.md",
+        "LICENSE",
+        "docs/wiki/04-Demo-and-Setup.md"
       ],
       "title": "Documentation set: README, AGENTS router, standards, file structure, knowledge graph, wiki",
       "usedBy": []
+    },
+    {
+      "id": "demo-media",
+      "title": "Recorded rendering tour on Wikipedia with a temporary WebMCP shim",
+      "modules": [
+        "docs/media/callout-tour.mp4"
+      ],
+      "entryPoints": [
+        "docs/media/callout-tour.mp4"
+      ],
+      "dependsOn": [
+        "overlay-engine"
+      ],
+      "usedBy": [],
+      "milestone": "18.33-second 1280\u00d7800 H.264 clip; native WebMCP and unpacked extension loading unverified"
     }
   ]
 }

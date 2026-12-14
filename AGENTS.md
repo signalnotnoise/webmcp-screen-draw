@@ -48,7 +48,8 @@ Hard rules:
   [docs/knowledge-graph.json](docs/knowledge-graph.json).
 - [docs/wiki/01-Architecture.md](docs/wiki/01-Architecture.md),
   [02-Tool-Contract.md](docs/wiki/02-Tool-Contract.md),
-  [03-Testing.md](docs/wiki/03-Testing.md).
+  [03-Testing.md](docs/wiki/03-Testing.md), and
+  [04-Demo-and-Setup.md](docs/wiki/04-Demo-and-Setup.md).
 
 ## Build and test
 
