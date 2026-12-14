@@ -21,7 +21,7 @@ flowchart TD
   docs["Docs: README, AGENTS, wiki"]
   manifest --> overlay
   tests --> overlay
-  demo["docs/media/callout-tour.mp4: shim-based rendering demo"] --> overlay
+  demo["docs/media/callout-tour.mp4: native Chrome tour"] --> overlay
 ```
 
 ## Where to find things
@@ -55,6 +55,7 @@ verification gaps. No dependencies, runtime files, or build steps were added.
 
 The docs node includes `LICENSE` (MIT) and
 [the exact demo setup](wiki/04-Demo-and-Setup.md). The demo-media node owns
-`docs/media/callout-tour.mp4` and depends on the overlay engine. The recording
-shows live rendering with a temporary shim; native WebMCP is still unverified.
+`docs/media/callout-tour.mp4` and depends on the overlay engine. The current recording
+shows native WebMCP discovery/execution in installed Chrome 159.0.8154.58,
+with the unpacked extension and no shim. It replaces the earlier preview demo.
 GitHub description and topics are recorded in the demo wiki page.
