@@ -22,6 +22,7 @@ no files. There is no build output — the repo directory is the extension.
 webmcp-screen-draw/
 ├── AGENTS.md                         Router + mandatory rules
 ├── CLAUDE.md                         Pointer to AGENTS.md
+├── LICENSE                           MIT license for repository software
 ├── README.md                         Installation, walkthrough, tool reference, limitations
 ├── manifest.json                     MV3 manifest: one content script, <all_urls>, document_start, MAIN world
 ├── draw-overlay.js                   The content script: overlay canvas, annotation engine, WebMCP tools
@@ -32,10 +33,13 @@ webmcp-screen-draw/
     ├── FILE-STRUCTURE.md             This canonical layout
     ├── knowledge-graph.json          Module graph as data
     ├── knowledge-graph.md            Human index for the knowledge graph
+    ├── media/
+    │   └── callout-tour.mp4           18-second rendering demo (temporary WebMCP shim)
     └── wiki/
         ├── 01-Architecture.md        Injection lifecycle, retained annotations, render loop, anchors
         ├── 02-Tool-Contract.md       draw_shape / clear_drawing contract, validation bounds, errors
-        └── 03-Testing.md             The vm harness, coverage, checks, and the browser smoke-test gap
+        ├── 03-Testing.md             The vm harness, coverage, checks, and the browser smoke-test gap
+        └── 04-Demo-and-Setup.md      Recorded environment, method, attribution, listing metadata
 ```
 
 ## Notes
@@ -45,5 +49,4 @@ webmcp-screen-draw/
   adding any of those files is a design change that updates this map and
   the knowledge graph in the same commit.
 - `draw-overlay.js` is the only runtime file. Everything else in the repo
-  is the manifest that wires it into pages, the tests that verify it, or
-  documentation.
+  is the manifest that wires it into pages, the tests that verify it, documentation, licensing, or demo media.

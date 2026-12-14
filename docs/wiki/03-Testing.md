@@ -87,3 +87,13 @@ Stated so nobody has to discover them:
 
 New behavior lands with a test that fails without it; closing a gap
 means adding the test and updating this page in the same change.
+
+## Rendering smoke check
+
+An 18-second recording exercises the actual source on Wikipedia in the T3
+preview browser (Chrome 158 user agent), driven by Codex. Three callouts and
+scroll tracking were visually checked; Escape cleared the canvas afterward.
+A temporary registration shim was necessary because native WebMCP was absent.
+This closes only the basic visual-rendering gap in that environment; native
+discovery, native registration rollback, and unpacked extension loading remain
+unverified. Exact setup and footage: [04-Demo-and-Setup.md](04-Demo-and-Setup.md).
