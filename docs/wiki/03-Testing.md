@@ -8,8 +8,8 @@ node --test tests/overlay.test.cjs
 ```
 
 There is no CI workflow in this repo; these two commands, run locally,
-are the verification of record. Current state: **8 tests, all passing**
-(verified 2026-12-14, Node 24). No done claim without this output.
+are the verification of record. Current state: **15 tests, all passing**
+(verified 2026-12-14, Node v26.15.0). No done claim without this output.
 
 ## The harness
 
@@ -32,7 +32,7 @@ are the verification of record. Current state: **8 tests, all passing**
 Tests assert on behavior — tool results, canvas calls, canvas
 attributes, frame-queue state — not on the script's internals.
 
-## What the 8 tests prove
+## What the tests prove
 
 1. Legacy shapes (rect/circle/line/path) persist across resize and
    render in CSS pixels at devicePixelRatio 2.
@@ -52,6 +52,23 @@ attributes, frame-queue state — not on the script's internals.
 8. The 100-annotation cap rejects new IDs, still allows replacing an
    existing ID, and `clear_drawing` reports all 100 removed.
 
+9. Non-object clear requests return errors without clearing existing state.
+10. Unknown and irrelevant cyclic payloads cannot break rendering or leak
+    into the canvas text alternative.
+11. Numeric, ID, text, selector, color, path, and line-width boundaries
+    accept exact limits and reject out-of-range values.
+12. Canvas context and listener failures warn once and leave no
+    registered tools, canvas, or listeners.
+13. Unchanged anchored scenes do not redraw; selective removal of the last
+    anchor stops the tracking loop even with a fixed annotation remaining.
+14. Callout placement (including left/right) and edge clamping stay within
+    a normal viewport.
+15. A DPR change during anchor tracking updates the backing store without
+    changing CSS-pixel geometry.
+
+The event-listener mock honors AbortSignal cleanup. The color mock is
+only a deterministic validation stub; it cannot prove real CSS parsing.
+
 ## Known gaps
 
 Stated so nobody has to discover them:
@@ -61,14 +78,12 @@ Stated so nobody has to discover them:
   relies on, and actual visual rendering are only verifiable by a manual
   smoke test in a WebMCP-compatible browser. The harness models them; it
   cannot prove them.
-- **Placement coverage.** Left/right callout placement and callout-label
-  clamping are untested; the clamping test covers the `text` shape only.
-- **Tracking-loop shutdown.** Nothing asserts the per-frame loop stops
-  when the last anchored annotation is selectively cleared (the Escape
-  test clears everything at once).
-- **DPR changes mid-session** (moving a window between displays) are
-  handled by the scene signature but untested.
+- **DPR changes without a render trigger.** Anchors poll every frame; fixed
+  shapes update DPR on the next resize/draw/clear. Moving between displays
+  without a resize event is not independently observed.
+- **Browser-only visibility and layout.** Ancestor opacity, clipping,
+  shadow DOM, top-layer content, real font metrics, and CSS interference
+  are not faithfully modeled by the harness.
 
 New behavior lands with a test that fails without it; closing a gap
-above means adding the test, not deleting the paragraph — update this
-page in the same commit when one closes.
+means adding the test and updating this page in the same change.

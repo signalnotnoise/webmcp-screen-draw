@@ -59,7 +59,7 @@ node --check draw-overlay.js
 node --test tests/overlay.test.cjs
 ```
 
-The suite (8 tests) runs the real content script in a simulated DOM/canvas
+The suite (15 tests) runs the real content script in a simulated DOM/canvas
 harness under Node's built-in test runner; see
 [docs/wiki/03-Testing.md](docs/wiki/03-Testing.md).
 

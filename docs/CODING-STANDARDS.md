@@ -51,8 +51,8 @@ never interfere with the page.
 
 ## 4. Understand before modifying
 
-- Read the whole script before changing any part of it; at ~220 lines,
-  there is no excuse for a local-only reading. The render loop, the
+- Read the whole script before changing any part of it; the single-file architecture
+  makes a complete reading practical. The render loop, the
   anchor tracking, and the registration rollback interact.
 - Check the tests that cover the behavior you are touching, and extend
   them in the same change when behavior moves.
@@ -89,10 +89,13 @@ never interfere with the page.
 
 - All tool input is untrusted. `normalize()` validates before anything is
   stored or drawn: known shapes only; finite coordinates within ±100000;
-  positive dimensions; `lineWidth` 1–50; colors via `CSS.supports`; IDs
+  positive dimensions; `lineWidth` 1–50; color strings at most 256 characters via `CSS.supports`; IDs
   1–128 characters; text 1–240 characters; paths 2–2000 finite points;
   selectors 1–1000 characters, matching **exactly one** page element,
   and only for `rect` and `callout`.
+- Retain only recognized fields. Ignore unknown fields and shape-irrelevant
+  `text`/`points` rather than storing unbounded payloads in scene signatures.
+  Reject non-object tool inputs, including arrays.
 - Bounds are part of the contract: at most 100 annotations per page.
   Raising a bound is a contract change (wiki + README in the same
   commit), not a quiet edit.

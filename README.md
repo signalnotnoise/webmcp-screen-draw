@@ -36,7 +36,7 @@ Adds an annotation, or replaces the annotation with the same `id`.
 
 - **`shape`** (required): `rect`, `circle`, `line`, `path`, `arrow`, `text`, or `callout`.
 - **`id`**: Optional nonempty string, up to 128 characters. Generated if omitted; returned in the result. Replacement is complete, not a partial update.
-- **`color`**: CSS color, default `#ff3b30`.
+- **`color`**: CSS color string of at most 256 characters, default `#ff3b30`.
 - **`lineWidth`**: 1–50 CSS pixels, default `3`.
 - **`x`, `y`**: Viewport coordinates, default `0`. Rectangle origin, circle center, line/arrow start, or text label's preferred top-left.
 - **`width`, `height`**: Positive rectangle dimensions, default `100`.
@@ -44,8 +44,10 @@ Adds an annotation, or replaces the annotation with the same `id`.
 - **`x2`, `y2`**: Line/arrow endpoint, default `100`.
 - **`points`**: For `path`, 2–2000 `{ "x": number, "y": number }` points.
 - **`text`**: Required for `text` and `callout`, 1–240 characters. Rendered literally, wrapped in a high-contrast label.
-- **`selector`**: Required for `callout`, optional for `rect`. A CSS selector matching exactly one element in the current document. Anchored rectangles derive their bounds from the element instead of coordinate arguments.
+- **`selector`**: Required for `callout`, optional for `rect`. A nonblank CSS selector of at most 1000 characters matching exactly one element in the current document. Anchored rectangles derive their bounds from the element instead of coordinate arguments.
 - **`placement`**: Callout label preference: `auto` (default), `top`, `bottom`, `left`, or `right`. Auto prefers above when there is room, otherwise below. Labels are clamped to the viewport.
+
+All numeric coordinates must be finite and within ±100000; dimensions and radius must also be positive and at most 100000. IDs, required text, and selectors must not be blank. String limits use JavaScript string length (UTF-16 code units). Both tools accept object inputs only (`clear_drawing` also permits omitted arguments). Unknown fields are ignored; `points` is retained only for paths and `text` only for text/callout shapes. Unused payloads are never stored or included in the canvas text alternative.
 
 Success returns `{ "status": "drawn", "id": "…", "shape": "…", "viewport": { "width": 800, "height": 600 } }`. Viewport sizes and coordinates are CSS pixels, independent of display pixel density. Drawing is scheduled for the next animation frame. Invalid inputs return `{ "status": "error", "message": "…" }` without replacing an existing annotation. There is a limit of 100 annotations per page.
 
@@ -73,3 +75,5 @@ node --test tests/overlay.test.cjs
 ```
 
 The tests execute the actual content script in a simulated DOM/canvas environment. They cover registration rollback, early injection, input validation, anchored movement/replacement, redraw after resize, high-DPI scaling, IDs, selective clearing, Escape, and resource limits. Native WebMCP discovery and visual rendering still require a compatible browser smoke test.
+
+Standards audit: the color limit of 256 characters tightens the previous unbounded color input. Non-object clear requests now return errors instead of clearing annotations. See [the contract change record](docs/wiki/02-Tool-Contract.md#standards-audit-contract-changes).

@@ -16,13 +16,18 @@ is `{ width, height }` in CSS pixels.
 |---|---|
 | `shape` | Required. One of `rect`, `circle`, `line`, `path`, `arrow`, `text`, `callout`. |
 | `id` | Optional; 1–128 characters. Generated when omitted. An existing ID replaces, never merges. |
-| `color` | Any CSS color accepted by `CSS.supports('color', …)`; default `#ff3b30`. |
+| `color` | CSS color string of at most 256 characters accepted by `CSS.supports('color', …)`; default `#ff3b30`. |
 | `lineWidth` | 1–50; default 3. |
 | `x`, `y`, `x2`, `y2`, `width`, `height`, `radius` | Finite numbers within ±100000. Defaults: origin 0,0; endpoint 100,100; size 100×100; radius 50. `width`, `height`, `radius` must be positive. |
 | `points` | `path` only: 2–2000 points, each a finite `{x, y}` pair within ±100000. |
 | `text` | Required for `text` and `callout`: 1–240 characters. Rendered literally. |
 | `selector` | Required for `callout`, optional for `rect`, rejected for other shapes. 1–1000 characters; must match **exactly one** element in the current document at draw time. |
-| `placement` | `auto`, `top`, `bottom`, `left`, `right`; default `auto`. A preference — labels are always clamped into the viewport. |
+| `placement` | `auto`, `top`, `bottom`, `left`, `right`; default `auto`. A preference — labels are clamped where space permits. |
+
+Inputs must be objects, not arrays or primitive values. `clear_drawing` also
+accepts omitted arguments as `{}`. IDs, required text, and selectors cannot
+be whitespace-only. Length limits count UTF-16 code units. Unknown fields
+are ignored, and unused `points`/`text` are not retained.
 
 At most **100 annotations** may exist per page; adding a 101st distinct
 ID is an error, while replacing an existing ID at the cap is allowed.
@@ -63,3 +68,17 @@ elements at draw time, a `path` outside 2–2000 valid points, and the
 
 A breaking change updates this page, the README, and the tests in the
 same commit (zero-drift rule, [../../AGENTS.md](../../AGENTS.md)).
+
+## Standards audit contract changes
+
+The engineering audit tightens color input to **256 characters maximum**;
+previously the color string had no length bound. Non-object clear requests
+now return an error instead of treating them as an empty request and
+clearing everything. Unknown fields and shape-irrelevant text/points are
+ignored rather than stored; irrelevant text no longer appears in the
+canvas text alternative. These changes are documented with the runtime,
+schema, README, and regression tests in the same change.
+
+Numeric and selector schema bounds now reflect existing runtime limits;
+those limits themselves have not changed. Labels are clamped as far as
+available space permits; very small viewports or tall labels may clip.

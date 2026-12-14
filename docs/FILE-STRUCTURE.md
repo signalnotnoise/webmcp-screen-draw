@@ -26,7 +26,7 @@ webmcp-screen-draw/
 ├── manifest.json                     MV3 manifest: one content script, <all_urls>, document_start, MAIN world
 ├── draw-overlay.js                   The content script: overlay canvas, annotation engine, WebMCP tools
 ├── tests/
-│   └── overlay.test.cjs              Node suite (8 tests): real script in a simulated DOM/canvas harness
+│   └── overlay.test.cjs              Node suite (15 tests): real script in a simulated DOM/canvas harness
 └── docs/
     ├── CODING-STANDARDS.md           Detailed coding policy and enforcement
     ├── FILE-STRUCTURE.md             This canonical layout

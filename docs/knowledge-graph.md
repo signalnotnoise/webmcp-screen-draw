@@ -40,3 +40,12 @@ The graph is small because the repo is small: one runtime file, one
 manifest, one test file, one docs set. It grows a node when the repo
 grows a module — for example, if the overlay ever splits into multiple
 content scripts, each becomes a node in the same commit that splits it.
+
+## Engineering standards audit
+
+The overlay node now includes known-field retention, a 256-character color
+bound, object-only clearing, and initialization cleanup across canvas and
+listener setup. The tests node covers 15 passing behavior tests, including
+validation boundaries, unused payloads, and render-loop lifecycle. The
+contract and testing wiki pages record the changed inputs and browser-only
+verification gaps. No dependencies, runtime files, or build steps were added.

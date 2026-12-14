@@ -4,13 +4,13 @@ const vm = require('node:vm');
 const fs = require('node:fs');
 const source = fs.readFileSync(require('node:path').join(__dirname, '../draw-overlay.js'), 'utf8');
 
-function setup({ root = true, failRegistration = false, available = true } = {}) {
-  const tools = new Map(), events = new Map(), frames = new Map(), calls = [];
+function setup({ root = true, failRegistration = false, available = true, failCanvas = false, failListener = false } = {}) {
+  const tools = new Map(), events = new Map(), frames = new Map(), calls = [], warnings = [];
   let frameId = 0, targets = [];
   const context = new Proxy({ measureText: text => ({ width: text.length * 7 }) }, {
     get: (object, key) => key in object ? object[key] : (...args) => calls.push([key, ...args])
   });
-  const canvas = { style: {}, attributes: {}, getContext: () => context,
+  const canvas = { style: {}, attributes: {}, getContext() { if (failCanvas) throw new Error('Canvas failed'); return context; },
     setAttribute(key, value) { this.attributes[key] = value; },
     remove() { this.mounted = false; } };
   const document = { documentElement: root ? { appendChild(node) { node.mounted = true; } } : null,
@@ -23,14 +23,18 @@ function setup({ root = true, failRegistration = false, available = true } = {})
     signal.addEventListener('abort', () => tools.delete(tool.name));
   } };
   const window = { innerWidth: 800, innerHeight: 600, devicePixelRatio: 2,
-    addEventListener(name, fn) { events.set(name, fn); } };
+    addEventListener(name, fn, { signal }) {
+      if (failListener && name === 'keydown') throw new Error('Listener failed');
+      events.set(name, fn);
+      signal.addEventListener('abort', () => events.delete(name));
+    } };
   const sandbox = vm.createContext({ document, window, AbortController,
     CSS: { supports: (_, color) => color !== 'invalid' },
     getComputedStyle: element => element.style,
     requestAnimationFrame(fn) { const id = ++frameId; frames.set(id, fn); return id; },
-    cancelAnimationFrame(id) { frames.delete(id); }, console: { warn() {} } });
+    cancelAnimationFrame(id) { frames.delete(id); }, console: { warn(...args) { warnings.push(args); } } });
   vm.runInContext(source, sandbox);
-  return { tools, window, document, canvas, calls, events, frames,
+  return { tools, window, document, canvas, calls, events, frames, warnings,
     run() { vm.runInContext(source, sandbox); },
     draw: input => tools.get('draw_shape').execute(input),
     clear: input => tools.get('clear_drawing').execute(input),
@@ -146,4 +150,93 @@ test('annotation limit is bounded and existing IDs can still be updated', async 
   assert.equal((await app.draw({ shape: 'rect' })).status, 'error');
   assert.equal((await app.draw({ id: '0', shape: 'text', text: 'Updated' })).status, 'drawn');
   assert.equal((await app.clear()).removed, 100);
+});
+
+test('non-object clear input cannot accidentally clear annotations', async () => {
+  const app = setup();
+  await app.draw({ id: 'keep', shape: 'rect' });
+  for (const input of [null, false, 1, 'all', []]) assert.equal((await app.clear(input)).status, 'error');
+  assert.equal((await app.clear({ id: 'keep' })).removed, 1);
+});
+
+test('unused payloads do not enter rendering or the accessible description', async () => {
+  const app = setup();
+  const cyclic = {}; cyclic.self = cyclic;
+  assert.equal((await app.draw({ shape: 'rect', extra: cyclic, points: cyclic, text: cyclic })).status, 'drawn');
+  assert.doesNotThrow(() => app.tick());
+  assert.equal(app.canvas.attributes['aria-label'], 'rect annotation');
+});
+
+test('validation accepts exact boundaries and rejects values outside them', async () => {
+  const app = setup(); app.target();
+  const cases = [
+    [{ shape: 'rect', x: -100000, y: 100000 }, { shape: 'rect', x: -100001 }],
+    [{ shape: 'rect', width: 100000, height: Number.MIN_VALUE }, { shape: 'rect', width: 100001 }],
+    [{ shape: 'circle', radius: 100000 }, { shape: 'circle', radius: 100001 }],
+    [{ shape: 'rect', lineWidth: 1 }, { shape: 'rect', lineWidth: 0.99 }],
+    [{ shape: 'rect', lineWidth: 50 }, { shape: 'rect', lineWidth: 50.01 }],
+    [{ shape: 'text', text: 'a'.repeat(240) }, { shape: 'text', text: 'a'.repeat(241) }],
+    [{ shape: 'rect', id: 'a'.repeat(128) }, { shape: 'rect', id: 'a'.repeat(129) }],
+    [{ shape: 'rect', selector: '#'+ 'a'.repeat(999) }, { shape: 'rect', selector: '#'+ 'a'.repeat(1000) }],
+    [{ shape: 'rect', color: '#fff' + ' '.repeat(252) }, { shape: 'rect', color: '#fff' + ' '.repeat(253) }],
+    [{ shape: 'path', points: Array.from({ length: 2000 }, () => ({ x: -100000, y: 100000 })) },
+      { shape: 'path', points: Array.from({ length: 2001 }, () => ({ x: 0, y: 0 })) }]
+  ];
+  for (const [valid, invalid] of cases) {
+    assert.equal((await app.draw(valid)).status, 'drawn');
+    assert.equal((await app.draw(invalid)).status, 'error');
+    await app.clear();
+  }
+  for (const input of [{ shape: 'text', text: ' ' }, { shape: 'rect', id: ' ' },
+    { shape: 'rect', selector: '' }, { shape: 'arrow', selector: '#target' },
+    { shape: 'rect', placement: 'elsewhere' }, { shape: 'rect', height: 0 }]) {
+    assert.equal((await app.draw(input)).status, 'error');
+  }
+});
+
+test('canvas and listener setup failures warn once and leave no resources', () => {
+  for (const options of [{ failCanvas: true }, { failListener: true }]) {
+    const app = setup(options);
+    assert.equal(app.warnings.length, 1);
+    assert.equal(app.tools.size, 0);
+    assert.equal(app.events.size, 0);
+    assert.equal(app.canvas.mounted, false);
+    assert.equal(app.window.__webmcpDrawOverlay, undefined);
+  }
+});
+
+test('unchanged anchors do not redraw; selectively clearing the last anchor stops tracking', async () => {
+  const app = setup(); app.target();
+  await app.draw({ id: 'anchor', shape: 'rect', selector: '#target' });
+  await app.draw({ id: 'fixed', shape: 'rect' });
+  app.tick(); app.calls.length = 0; app.tick();
+  assert.equal(app.calls.length, 0);
+  assert.equal(app.frames.size, 1);
+  assert.equal((await app.clear({ id: 'anchor' })).removed, 1);
+  assert.equal(app.frames.size, 0);
+  assert.equal((await app.clear({ id: 'fixed' })).removed, 1);
+});
+
+test('callout placements and edge clamping stay within a normal viewport', async () => {
+  const app = setup(); app.target({ x: 350, y: 250, width: 80, height: 40 });
+  for (const placement of ['left', 'right', 'top', 'bottom', 'auto']) {
+    await app.draw({ id: 'help', shape: 'callout', selector: '#target', text: 'Help', placement });
+    app.calls.length = 0; app.tick();
+    const [, x, y, width, height] = app.calls.find(call => call[0] === 'fillRect');
+    assert.ok(x >= 8 && x + width <= 792 && y >= 8 && y + height <= 592);
+    if (placement === 'left') assert.ok(x + width < 350);
+    if (placement === 'right') assert.ok(x > 430);
+  }
+  app.target({ x: 770, y: 570, width: 20, height: 20 }); app.calls.length = 0; app.tick();
+  const [, x, y, width, height] = app.calls.find(call => call[0] === 'fillRect');
+  assert.ok(x >= 8 && x + width <= 792 && y >= 8 && y + height <= 592);
+});
+
+test('DPR changes redraw anchored annotations without changing CSS geometry', async () => {
+  const app = setup(); app.target();
+  await app.draw({ shape: 'rect', selector: '#target' }); app.tick();
+  app.calls.length = 0; app.window.devicePixelRatio = 3; app.tick();
+  assert.equal(app.canvas.width, 2400);
+  assert.ok(app.calls.some(call => JSON.stringify(call) === JSON.stringify(['setTransform', 3, 0, 0, 3, 0, 0])));
+  assert.ok(app.calls.some(call => JSON.stringify(call) === JSON.stringify(['strokeRect', 96, 96, 88, 48])));
 });

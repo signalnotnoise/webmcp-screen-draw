@@ -28,10 +28,10 @@ the script's closure and dies with the document.
    `document.documentElement` is missing, initialization defers to
    `DOMContentLoaded` (once) instead of failing.
 3. Initialization creates the canvas, the annotation `Map`, and an
-   `AbortController` whose signal scopes every registration and event
-   listener the script adds.
-4. Registration is all-or-nothing: if appending the canvas or registering
-   either tool throws, the script aborts the controller (which
+   `AbortController` whose signal scopes tool registrations and window event
+   listeners. The earlier readiness listener is one-shot.
+4. Registration is all-or-nothing: if canvas setup, mounting, tool registration, or window
+   listener setup throws, the script aborts the controller if created (which
    unregisters any tool already registered), removes the canvas, logs one
    `console.warn`, and leaves `__webmcpDrawOverlay` unset — so a later
    injection can retry cleanly. Only on full success is the flag set.
@@ -40,8 +40,8 @@ the script's closure and dies with the document.
 
 One fixed, full-viewport canvas: `position: fixed; inset: 0`,
 `pointer-events: none` (click-through — the overlay can never block the
-page), maximum z-index, and an `all: initial !important` style block so
-page CSS cannot restyle it. It carries `role="img"` and an `aria-label`
+page), maximum z-index, and inline important styles to resist ordinary page styles.
+MAIN-world page scripts can still modify the canvas or its styles. It carries `role="img"` and an `aria-label`
 that is rewritten on each redraw to name the visible annotations — the
 canvas's text alternative, since canvas pixels are opaque to assistive
 technology.
@@ -52,8 +52,10 @@ Drawing is retained, not immediate. `draw_shape` validates its input
 (`normalize()`), then stores an annotation object in the `Map` keyed by
 ID — generated (`annotation-N`) or agent-supplied; supplying an existing
 ID replaces that annotation completely. `clear_drawing` removes one ID
-or all of them and reports how many were removed. Nothing is drawn at
-tool-call time; the call schedules a frame.
+or all of them and reports how many were removed. `draw_shape` schedules a frame; clearing redraws immediately.
+Normalization copies only known fields, retaining `text` for text/callouts
+and `points` for paths. Unused payloads cannot enter the render signature
+or accessible description.
 
 ## Rendering
 
@@ -81,7 +83,7 @@ tool-call time; the call schedules a frame.
 
 ## Labels and callouts
 
-Text is drawn on the canvas, never as DOM: a word-wrapping `label()`
+Text is drawn on the canvas, never as DOM: a character-wrapping `label()`
 helper measures with `measureText`, breaks lines at a bounded width,
 clamps the box inside the viewport with an 8px margin, and fills a
 high-contrast dark box with a colored border. A callout additionally
