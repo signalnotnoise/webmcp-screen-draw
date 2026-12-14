@@ -34,7 +34,7 @@ webmcp-screen-draw/
     ├── knowledge-graph.json          Module graph as data
     ├── knowledge-graph.md            Human index for the knowledge graph
     ├── media/
-    │   └── callout-tour.mp4           18-second rendering demo (temporary WebMCP shim)
+    │   └── callout-tour.mp4           23-second native WebMCP tour in installed Chrome
     └── wiki/
         ├── 01-Architecture.md        Injection lifecycle, retained annotations, render loop, anchors
         ├── 02-Tool-Contract.md       draw_shape / clear_drawing contract, validation bounds, errors

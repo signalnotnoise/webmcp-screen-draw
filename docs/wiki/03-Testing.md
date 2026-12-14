@@ -73,11 +73,10 @@ only a deterministic validation stub; it cannot prove real CSS parsing.
 
 Stated so nobody has to discover them:
 
-- **No browser proof.** Native WebMCP discovery (`registerTool` in a
-  real browser), the AbortSignal unregister semantics the rollback
-  relies on, and actual visual rendering are only verifiable by a manual
-  smoke test in a WebMCP-compatible browser. The harness models them; it
-  cannot prove them.
+- **Browser coverage is environment-specific.** Native discovery, execution,
+  rendering, and signal-based unregistering were smoke-tested in Chrome
+  159.0.8154.58 (see below). Other browser builds and agent integrations remain
+  unverified. Full initialization failure injection is still a harness test.
 - **DPR changes without a render trigger.** Anchors poll every frame; fixed
   shapes update DPR on the next resize/draw/clear. Moving between displays
   without a resize event is not independently observed.
@@ -88,12 +87,15 @@ Stated so nobody has to discover them:
 New behavior lands with a test that fails without it; closing a gap
 means adding the test and updating this page in the same change.
 
-## Rendering smoke check
+## Native browser smoke check
 
-An 18-second recording exercises the actual source on Wikipedia in the T3
-preview browser (Chrome 158 user agent), driven by Codex. Three callouts and
-scroll tracking were visually checked; Escape cleared the canvas afterward.
-A temporary registration shim was necessary because native WebMCP was absent.
-This closes only the basic visual-rendering gap in that environment; native
-discovery, native registration rollback, and unpacked extension loading remain
-unverified. Exact setup and footage: [04-Demo-and-Setup.md](04-Demo-and-Setup.md).
+The current 23-second recording uses the installed unpacked extension in the
+maintainer's Chrome 159.0.8154.58 on Linux, with WebMCP testing enabled. Codex
+used Chrome DevTools MCP/CLI 1.16.0 to discover and execute native tools.
+Three tour chapters, image highlighting, scroll tracking, ID replacement,
+selective clear, Escape, invalid-selector preservation, and native
+AbortSignal unregistering were checked. No shim or source injection was used.
+Exact setup and observed results: [04-Demo-and-Setup.md](04-Demo-and-Setup.md).
+
+The earlier preview-browser clip used a shim and has been replaced; that
+experiment did not test the user's installed Chrome.
